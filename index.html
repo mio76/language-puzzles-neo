@@ -59,14 +59,14 @@
     }
     .lang-button {
       border: none;
-      padding: 12px 20px;
+      padding: 12px;
       font-size: 1.1em;
       border-radius: 6px;
       cursor: pointer;
       color: white;
       font-weight: bold;
       transition: transform 0.2s, opacity 0.3s;
-      min-width: 70px;
+      min-width: 40px;
     }
     .lang-button:hover {
       transform: scale(1.05);
@@ -75,6 +75,7 @@
     .btn-en { background: #00247d; }
     .btn-fr { background: #0055a4; }
     .btn-de { background: #000000; }
+    .btn-pl { background: #e15252; }
     .btn-fr::after, .btn-en::after {
       content: '';
       display: block;
@@ -88,6 +89,14 @@
       display: block;
       height: 3px;
       background: #ffcc00;
+      margin-top: 3px;
+      border-radius: 6px;
+    }
+    .btn-pl::after {
+      content: '';
+      display: block;
+      height: 3px;
+      background: #ffffff;
       margin-top: 3px;
       border-radius: 6px;
     }
@@ -110,7 +119,7 @@
 
 .buttons-block {
   display: flex;
-  gap: 10px;              /* расстояние между кнопками */
+  gap: 5px;              /* расстояние между кнопками */
 }
 
 .lang-button {
@@ -138,6 +147,7 @@
     <button class="lang-button btn-en" onclick="goToPage('english.html')">EN</button>
     <button class="lang-button btn-fr" onclick="goToPage('french.html')">FR</button>
     <button class="lang-button btn-de" onclick="goToPage('german.html')">DE</button>
+    <button class="lang-button btn-pl" onclick="goToPage('polish.html')">PL</button>
   </div>  
   <div class="block footer-block">
     <h5>© 2026 І.М.Овсієнко</h5>
@@ -158,6 +168,5 @@ if ('serviceWorker' in navigator) {
 }
   </script>
 </body>
-
 
 </html>
