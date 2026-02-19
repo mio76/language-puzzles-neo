@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Polish</title>
+
+<style>
+  *{ margin: 0; padding: 0; }
+  body { font-family: Arial, sans-serif; text-align: center; background: #f0f4ff; margin:0; }
+  h1 { font-size: 1.6em; margin: 18px 0 12px; background: linear-gradient(90deg, #2575fc, #ee0979); background-clip: text; color: transparent; }
+  #level-title { font-size: 1.2rem; margin: 5px; color:#4facfe; font-weight:bold; }
+  #puzzle-area, #sentence-area {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;   /* центр по горизонталі */
+  align-items: center;       /* центр з вертикалі */
+  margin: 10px;
+  padding: 10px;
+  align-content: center;
+}
+  #puzzle-area { background: #fff; border-radius: 10px; min-height: 130px; }
+  #sentence-area { border: 2px dashed #666; border-radius: 8px; min-height: 130px; background:#fdfdfd; }
+  .piece {
+    display:inline-flex;    
+    vertical-align: auto;
+    justify-content:center;
+    margin: 3px;
+    padding:10px 20px;
+    height:20px;
+    border-radius:8px;
+    color:#fff;
+    font-weight:bold;
+    font-size: 1.2em;
+    cursor:grab;
+    user-select:none;
+    box-shadow:0 3px 5px rgba(0,0,0,0.2);
+    transition:transform 0.2s;
+    white-space:nowrap;
+    position:relative;
+  }
+  .piece:active { transform:scale(1.05); }
+  #translation { margin-top:15px; font-weight:bold; font-size:1.2rem; }
+  .trans-pl { color:#4facfe; }
+  .trans-ipa { color:#6a5acd; }
+  .trans-uk { color:#ff6f61; }
+  #next-btn { margin:10px; padding:10px 20px; border:none; border-radius:8px; background:#4facfe; color:#fff; font-size:1.2rem; display:none; cursor:pointer; }
+  #next-btn:hover { background:#00c6ff; }
+
+ .circle-radio {
+  display: inline-block;
+  cursor: pointer;
+}
+
+.circle-radio input {
+  display: none; /* приховуємо стандартний radio */
+}
+
+.circle-radio span {
+  display: inline-block;
+  width: 40px;
+  height: 40px;
+  line-height: 40px;
+  border-radius: 50%;
+  text-align: center;
+  background-color: #ddd;
+  font-weight: bold;
+  transition: background-color 0.3s;
+}
+
+/* Для рівнів A */
+.circle-radio input[value="A1"]:checked + span,
+.circle-radio input[value="A2"]:checked + span {
+  background-color: green;
+  color: white;
+}
+
+/* Для рівнів B */
+.circle-radio input[value="B1"]:checked + span,
+.circle-radio input[value="B2"]:checked + span {
+  background-color: orange;
+  color: white;
+}
+
+/* Для рівнів C */
+.circle-radio input[value="C1"]:checked + span,
+.circle-radio input[value="C2"]:checked + span {
+  background-color: red;
+  color: white;
+}
+/* Стиль для Турбо */
+.circle-radio input[value="turbo"]:checked + span {
+  background-color: orange; /* или любой цвет для активного состояния */
+  color: white;
+}
+   .lang-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    margin: 3px;
+    border: none;
+    color: #fff;
+    font-weight: bold;
+    cursor: pointer;
+    border: none;
+    outline: 3px solid #fff; /* внешняя рамка */
+  }
+  .lang-btn.en { background-color: #6a5acd; }   
+  .lang-btn.fr { background-color: #4facfe; }   
+  .lang-btn.de { background-color: #636262; }   
+  .lang-btn.pl { background-color: #e56c6c; }   
+  .lang-btn:hover { opacity: 0.8; }
+  
+  /* адаптивность */
+  @media (max-width: 480px) {
+    #level-buttons {
+      flex-wrap: wrap;
+      justify-content: center;
+    }    
+  }
+</style>
+</head>
+<body>
+
+<h1>Polskie puzzle Pro</h1>
+<div id="level-buttons">
+  <!-- Кнопка мов -->
+  <div class="circle-radio" style="position:relative; z-index: 100;">
+    <span id="langBtn" style="background-color: #e56c6c; color: white;">PL</span>
+    <div id="langMenu" style="display:none; position:absolute; top:50px; left:-3px;">
+      <button onclick="location.href='english.html'" class="lang-btn en">EN</button>
+      <button onclick="location.href='french.html'" class="lang-btn fr">FR</button>
+      <button onclick="location.href='german.html'" class="lang-btn de">DE</button>
+      <button onclick="location.href='polish.html'" class="lang-btn pl">PL</button>
+    </div>
+  </div>
+
+  <!-- Кнопки рівнів -->
+  <label class="circle-radio">
+    <input type="radio" name="level" value="A1" checked>
+    <span>A1</span>
+  </label>
+  <label class="circle-radio">
+    <input type="radio" name="level" value="A2">
+    <span>A2</span>
+  </label>
+  <label class="circle-radio">
+    <input type="radio" name="level" value="B1">
+    <span>B1</span>
+  </label>
+  <label class="circle-radio">
+    <input type="radio" name="level" value="B2">
+    <span>B2</span>
+  </label>
+  <label class="circle-radio">
+    <input type="radio" name="level" value="C1">
+    <span>C1</span>
+  </label>
+  <label class="circle-radio">
+    <input type="radio" name="level" value="C2">
+    <span>C2</span>
+  </label>  
+   <!-- Турбо кнопка -->
+<label class="circle-radio">
+  <input type="checkbox" id="turbo" value="turbo">
+  <span>🚀</span>
+</label>
+</div>
+
+<div id="level-title"></div>
+<div id="puzzle-area"></div>
+<div id="sentence-area"></div>
+<div id="translation"></div>
+<button id="next-btn">Далі ➔</button>
+
+<script>
+const langBtn = document.getElementById('langBtn');
+  const langMenu = document.getElementById('langMenu');
+
+  langBtn.addEventListener('click', () => {
+    langMenu.style.display = langMenu.style.display === 'none' ? 'block' : 'none';
+  });
+
+let level = "A1"; // за замовчуванням
+let currentPhrase = 0;
+const levels = {
+ "A1": [
+  {pl:"Cześć", ipa:"t͡ʂɛɕt͡ɕ", uk:"Привіт"},
+  {pl:"Hej", ipa:"xɛj", uk:"Привіт"},
+  {pl:"Dzień dobry", ipa:"d͡ʑɛɲ ˈdɔbrɨ", uk:"Доброго ранку / Добрий день"},
+  {pl:"Dobranoc", ipa:"dɔˈbranɔt͡s", uk:"На добраніч"},
+  {pl:"Dziękuję", ipa:"d͡ʑɛŋˈkujɛ", uk:"Дякую"},
+  {pl:"Proszę", ipa:"ˈprɔʂɛ", uk:"Будь ласка"},
+  {pl:"Tak", ipa:"tak", uk:"Так"},
+  {pl:"Nie", ipa:"ɲɛ", uk:"Ні"},
+  {pl:"Jak się masz?", ipa:"jak ɕɛ maʂ", uk:"Як справи?"},
+  {pl:"Do zobaczenia", ipa:"dɔ zɔbaˈt͡ʂɛɲa", uk:"Побачимось"},
+  {pl:"Do widzenia", ipa:"dɔ viˈd͡zɛɲa", uk:"До побачення"},
+  {pl:"Przepraszam", ipa:"pʂɛˈpraʂam", uk:"Вибачте"},
+  {pl:"Przykro mi", ipa:"ˈpʂɨkrɔ mi", uk:"Перепрошую"},
+  {pl:"Jestem głodny", ipa:"ˈjɛstɛm ˈɡwɔdnɨ", uk:"Я голодний"},
+  {pl:"Nazywam się...", ipa:"naˈzɨvam ɕɛ", uk:"Мене звати..."},
+  {pl:"Jestem z...", ipa:"ˈjɛstɛm z", uk:"Я з..."},
+  {pl:"Mama", ipa:"ˈmamä", uk:"Мама"},
+  {pl:"Tata", ipa:"ˈtata", uk:"Тато"},
+  {pl:"Brat", ipa:"brat", uk:"Брат"},
+  {pl:"Siostra", ipa:"ˈɕɔstra", uk:"Сестра"},
+  {pl:"Syn", ipa:"sɨn", uk:"Син"},
+  {pl:"Córka", ipa:"ˈt͡surka", uk:"Донька"},
+  {pl:"Chleb", ipa:"xlɛp", uk:"Хліб"},
+  {pl:"Mleko", ipa:"ˈmlɛkɔ", uk:"Молоко"},
+  {pl:"Jabłko", ipa:"ˈjabw̩kɔ", uk:"Яблуко"},
+  {pl:"Herbata", ipa:"hɛrˈbata", uk:"Чай"},
+  {pl:"Kawa", ipa:"ˈkava", uk:"Кава"},
+  {pl:"Mięso", ipa:"ˈmjɛ̃sɔ", uk:"М'ясо"},
+  {pl:"Pokój", ipa:"ˈpɔkuj", uk:"Кімната"},
+  {pl:"Stół", ipa:"stuw", uk:"Стіл"},
+  {pl:"Krzesło", ipa:"ˈkʂɛswɔ", uk:"Стілець"},
+  {pl:"Łóżko", ipa:"ˈwuʐkɔ", uk:"Ліжко"},
+  {pl:"Okno", ipa:"ˈɔknɔ", uk:"Вікно"},
+  {pl:"Drzwi", ipa:"dʐvi", uk:"Двері"},
+  {pl:"Autobus", ipa:"auˈtɔbus", uk:"Автобус"},
+  {pl:"Pociąg", ipa:"ˈpɔt͡ɕɔŋk", uk:"Поїзд"},
+  {pl:"Ulica", ipa:"uˈlit͡sa", uk:"Вулиця"},
+  {pl:"Hotel", ipa:"ˈxɔtɛl", uk:"Готель"},
+  {pl:"Lotnisko", ipa:"lɔtˈɲiskɔ", uk:"Аеропорт"},
+  {pl:"Bilet", ipa:"ˈbilɛt", uk:"Квиток"},
+  {pl:"Czerwony", ipa:"t͡ʂɛrˈvɔnɨ", uk:"Червоний"},
+  {pl:"Niebieski", ipa:"ɲɛˈbjɛskʲi", uk:"Синій"},
+  {pl:"Zielony", ipa:"ʑɛˈlɔnɨ", uk:"Зелений"},
+  {pl:"Żółty", ipa:"ˈʐuwtɨ", uk:"Жовтий"},
+  {pl:"Czarny", ipa:"ˈt͡ʂarnɨ", uk:"Чорний"},
+  {pl:"Biały", ipa:"ˈbjawɨ", uk:"Білий"},
+  {pl:"Jeden", ipa:"ˈjɛdɛn", uk:"Один"},
+  {pl:"Dwa", ipa:"dva", uk:"Два"},
+  {pl:"Trzy", ipa:"t͡ʂɨ", uk:"Три"},
+  {pl:"Cztery", ipa:"ˈt͡ʂtɛrɨ", uk:"Чотири"},
+  {pl:"Pięć", ipa:"pjɛɲt͡ɕ", uk:"П’ять"},
+  {pl:"Dziesięć", ipa:"ˈd͡ʑɛɕɛɲt͡ɕ", uk:"Десять"},
+  {pl:"Dziś", ipa:"d͡ʑiɕ", uk:"Сьогодні"},
+  {pl:"Jutro", ipa:"ˈjutrɔ", uk:"Завтра"},
+  {pl:"Wczoraj", ipa:"ˈft͡ʂɔraj", uk:"Вчора"},
+  {pl:"Rano", ipa:"ˈranɔ", uk:"Ранок"},
+  {pl:"Popołudnie", ipa:"pɔpɔˈwudɲɛ", uk:"День"},
+  {pl:"Wieczór", ipa:"ˈvjɛt͡ʂur", uk:"Вечір"},
+  {pl:"Noc", ipa:"nɔt͡s", uk:"Ніч"},
+
+  {pl:"Gdzie jest przystanek autobusowy?", ipa:"ɡʑɛ jɛst pʂɨˈstanɛk autɔˈbusɔvɨ", uk:"Де автобусна зупинка?"},
+  {pl:"Do zobaczenia jutro", ipa:"dɔ zɔbaˈt͡ʂɛɲa ˈjutrɔ", uk:"Побачимось завтра"},
+  {pl:"Chcę trochę wody", ipa:"xt͡sɛ ˈtrɔxɛ ˈvɔdɨ", uk:"Я хочу трохи води"},
+  {pl:"To jest mój tata", ipa:"tɔ jɛst muj ˈtata", uk:"Це мій тато"},
+  {pl:"Lubię jabłka", ipa:"ˈlubjɛ ˈjabw̩ka", uk:"Мені подобаються яблука"},
+  {pl:"Mieszkamy w mieście", ipa:"mjɛʂˈkamɨ f ˈmjɛɕt͡ɕɛ", uk:"Ми живемо в місті"},
+  {pl:"Ona ma duży dom", ipa:"ˈɔna ma ˈduʐɨ dɔm", uk:"Вона має великий будинок"},
+  {pl:"On chodzi do szkoły", ipa:"ɔn ˈxɔd͡ʑi dɔ ˈʂkɔwɨ", uk:"Він ходить до школи"},
+  {pl:"Chcę wodę", ipa:"xt͡sɛ ˈvɔdɛ", uk:"Я хочу води"},
+  {pl:"Oni grają w piłkę nożną", ipa:"ˈɔɲi ˈɡrajɔ̃ f ˈpʲiwkɛ ˈnɔʐnɔ̃", uk:"Вони грають у футбол"},
+  {pl:"Czytamy książki", ipa:"t͡ʂɨˈtamɨ ˈkɕɔ̃ʂkʲi", uk:"Ми читаємо книжки"},
+  {pl:"Lubisz herbatę?", ipa:"ˈlubʲiʂ hɛrˈbatɛ", uk:"Тобі подобається чай?"},
+  {pl:"Jak masz na imię?", ipa:"jak maʂ na ˈimjɛ", uk:"Як тебе звати?"},
+  {pl:"Nie rozumiem", ipa:"ɲɛ rɔˈzumjɛm", uk:"Я не розумію"},
+  {pl:"Czy możesz mi pomóc?", ipa:"t͡ʂɨ ˈmɔʐɛʂ mi ˈpɔmut͡s", uk:"Ви можете мені допомогти?"},
+  {pl:"Gdzie jest toaleta?", ipa:"ɡʑɛ jɛst tɔaˈlɛta", uk:"Де туалет?"},
+  {pl:"Ile to kosztuje?", ipa:"ˈilɛ tɔ kɔʂˈtujɛ", uk:"Скільки це коштує?"},
+  
+   {pl:"Duże psy biegają szybko", ipa:"ˈduʐɛ psɨ bʲɛˈɡajɔ̃ ˈʂɨpkɔ", uk:"Великі собаки біжать швидко"},
+  {pl:"Małe dzieci grają w gry", ipa:"ˈmawɛ ˈd͡ʑɛt͡ɕi ˈɡrajɔ̃ f ɡrɨ", uk:"Маленькі діти грають у ігри"},
+  {pl:"Dobrzy przyjaciele zawsze pomagają", ipa:"ˈdɔbʐɨ pʂɨjaˈt͡ɕɛlɛ ˈzavʂɛ pɔmaˈɡajɔ̃", uk:"Добрі друзі завжди допомагають"},
+  {pl:"Zła pogoda zatrzymuje pracę", ipa:"zwa pɔˈɡɔda zatʂɨˈmujɛ ˈprat͡sɛ", uk:"Погана погода зупиняє роботу"},
+  {pl:"Nowe książki są interesujące", ipa:"ˈnɔvɛ ˈkɕɔ̃ʂkʲi sɔ̃ intɛrɛˈsujɔnt͡sɛ", uk:"Нові книги цікаві"},
+  {pl:"Stare domy wyglądają solidnie", ipa:"ˈstarɛ ˈdɔmɨ vɨɡlɔnˈdajɔ̃ sɔˈlidɲɛ", uk:"Старі будинки виглядають міцними"},
+  {pl:"Młodzi ludzie uczą się szybko", ipa:"ˈmwɔd͡ʑi ˈlud͡ʑɛ ˈut͡ʂɔ̃ ɕɛ ˈʂɨpkɔ", uk:"Молоді люди швидко вчаться"},
+  {pl:"Długie drogi prowadzą daleko", ipa:"ˈdwuɡʲɛ ˈdrɔɡʲi prɔˈvad͡zɔ̃ daˈlɛkɔ", uk:"Довгі дороги ведуть далеко"},
+  {pl:"Krótkie opowiadania są zabawne", ipa:"ˈkrutkʲɛ ɔpɔvjaˈdanʲa sɔ̃ zaˈbavnɛ", uk:"Короткі історії смішні"},
+  {pl:"Wysokie góry są piękne", ipa:"vɨˈsɔkʲɛ ˈɡurɨ sɔ̃ ˈpjɛŋknɛ", uk:"Високі гори красиві"},
+  {pl:"Niskie ceny przyciągają kupujących", ipa:"ˈɲiskʲɛ ˈt͡sɛnɨ pʂɨt͡ɕɔ̃ˈɡajɔ̃ kupuˈjɔnt͡sɨx", uk:"Низькі ціни приваблюють покупців"},
+  {pl:"Dobre odpowiedzi mają sens", ipa:"ˈdɔbrɛ ɔtpɔˈvjɛd͡zʲi ˈmajɔ̃ sɛns", uk:"Правильні відповіді мають сенс"},
+  {pl:"Złe słowa mylą ludzi", ipa:"zwɛ ˈswɔva ˈmɨlɔ̃ ˈlud͡ʑi", uk:"Неправильні слова плутають людей"},
+  {pl:"Zimna woda szybko orzeźwia", ipa:"ˈʑimna ˈvɔda ˈʂɨpkɔ ɔˈʐɛʑvʲa", uk:"Холодна вода швидко освіжає"},
+  {pl:"Gorąca herbata ogrzewa ciało", ipa:"ɡɔˈrɔnt͡sa hɛrˈbata ɔɡˈʐɛva ˈt͡ɕawɔ", uk:"Гарячий чай зігріває тіло"},
+  {pl:"Duże miasta mają ruchliwe ulice", ipa:"ˈduʐɛ ˈmʲastä ˈmajɔ̃ ruxˈlivɛ uˈlit͡sɛ", uk:"Великі міста мають жваві вулиці"},
+  {pl:"Małe wsie są spokojne", ipa:"ˈmawɛ ˈfɕɛ sɔ̃ spɔˈkɔjnɛ", uk:"Маленькі села тихі"},
+  {pl:"Dobra muzyka uszczęśliwia ludzi", ipa:"ˈdɔbra muˈzɨka uʂt͡ʂɛ̃ɕˈɕlivʲa ˈlud͡ʑi", uk:"Хороша музика робить людей щасливими"},
+  {pl:"Złe wiadomości szybko się rozchodzą", ipa:"zwɛ vjadɔˈmɔɕt͡ɕi ˈʂɨpkɔ ɕɛ rɔsˈxɔd͡zɔ̃", uk:"Погані новини швидко поширюються"},
+  {pl:"Nowe telefony działają lepiej", ipa:"ˈnɔvɛ tɛlɛˈfɔnɨ d͡ʑaˈwajɔ̃ ˈlɛpjɛj", uk:"Нові телефони працюють краще"}
+],
+  "A2": [
+  {pl:"Czy możesz mi pomóc, proszę?", ipa:"t͡ʂɨ ˈmɔʐɛʂ mi ˈpɔmut͡s ˈprɔʂɛ", uk:"Ви можете мені допомогти, будь ласка"},
+  {pl:"Lubię uczyć się nowych języków", ipa:"ˈlubjɛ ˈut͡ʂɨt͡ɕ ɕɛ ˈnɔvɨx jɛ̃ˈzɨkuf", uk:"Мені подобається вивчати нові мови"},
+  {pl:"Ważne jest ćwiczyć codziennie", ipa:"ˈvaʐnɛ jɛst ˈt͡ɕvit͡ʂɨt͡ɕ t͡sɔˈd͡ʑɛɲɲɛ", uk:"Важливо практикуватися щодня"},
+  {pl:"Chciałbym podróżować po świecie", ipa:"ˈxt͡ɕawbɨm pɔdruˈʐɔvat͡ɕ pɔ ˈɕfjɛt͡ɕɛ", uk:"Я хотів би подорожувати світом"},
+  {pl:"Wczoraj poszedłem do parku", ipa:"ˈft͡ʂɔraj pɔˈʂɛdwɛm dɔ ˈparkʊ", uk:"Я ходив учора до парку"},
+  {pl:"Ona zwykle pije herbatę rano", ipa:"ˈɔna ˈzvɨklɛ ˈpijɛ hɛrˈbatɛ ˈranɔ", uk:"Вона зазвичай п’є чай вранці"},
+  {pl:"Czy możesz mi pomóc z pracą domową?", ipa:"t͡ʂɨ ˈmɔʐɛʂ mi ˈpɔmut͡s z ˈprat͡sɔ̃ dɔˈmɔvɔ̃", uk:"Ти можеш допомогти мені з домашнім завданням"},
+  {pl:"Jutro odwiedzimy naszych przyjaciół", ipa:"ˈjutrɔ ɔdvʲɛˈd͡ʑimɨ ˈnaʂɨx pʂɨˈjat͡ɕuf", uk:"Ми збираємося завтра відвідати наших друзів"},
+  {pl:"Kupiłem nową kurtkę w zeszłym tygodniu", ipa:"kuˈpʲiwɛm ˈnɔvɔ̃ ˈkurtskɛ f ˈzɛʂwɨm tɨˈɡɔɲu", uk:"Я купив нову куртку минулого тижня"},
+  {pl:"Oni oglądają film teraz", ipa:"ˈɔɲi ɔɡlɔnˈdajɔ̃ film ˈtɛras", uk:"Вони дивляться фільм прямо зараз"},
+  {pl:"Często gramy w piłkę nożną po szkole", ipa:"ˈt͡ʂɛstɔ ˈɡramɨ f ˈpʲiwkɛ ˈnɔʐnɔ̃ pɔ ˈʂkɔlɛ", uk:"Ми часто граємо у футбол після школи"},
+  {pl:"Nie zrozumiałem pytania", ipa:"ɲɛ zrɔzuˈmʲawɛm pɨˈtanʲa", uk:"Я не зрозумів питання"},
+  {pl:"Moi rodzice pracują w ogrodzie", ipa:"ˈmɔi rɔˈd͡ʑit͡sɛ praˈt͡sujɔ̃ f ɔˈɡrɔd͡ʑɛ", uk:"Мої батьки працюють у саду"},
+  {pl:"Ona uczy się gotować włoskie potrawy", ipa:"ˈɔna ˈut͡ʂɨ ɕɛ ɡɔˈtɔvat͡ɕ ˈvwɔskʲɛ pɔˈtravɨ", uk:"Вона вчиться готувати італійську їжу"},
+  {pl:"Podróżowaliśmy do innego miasta w zeszłym miesiącu", ipa:"pɔdruʐɔˈvalʲiɕmɨ dɔ iˈnɛɡɔ ˈmʲastä f ˈzɛʂwɨm mʲɛˈɕɔt͡su", uk:"Ми подорожували до іншого міста минулого місяця"},
+  {pl:"Czytam bardzo ciekawą książkę", ipa:"ˈt͡ʂɨtam ˈbard͡zɔ t͡ɕɛˈkavɔ̃ ˈkɕɔ̃ʂkʲɛ", uk:"Я читаю дуже цікаву книжку"},
+  {pl:"Zwykle robię zakupy w soboty", ipa:"ˈzvɨklɛ ˈrɔbjɛ zaˈkupɨ f sɔˈbɔtɨ", uk:"Я зазвичай ходжу за покупками по суботах"},
+  {pl:"On często słucha muzyki wieczorem", ipa:"ɔn ˈt͡ʂɛstɔ ˈswuxa muˈzɨkʲi vʲɛˈt͡ʂɔrɛm", uk:"Він часто слухає музику ввечері"},
+  {pl:"Uczymy się o zwierzętach w szkole", ipa:"uˈt͡ʂɨmɨ ɕɛ ɔ zvʲɛˈʐɛntax f ˈʂkɔlɛ", uk:"Ми вивчаємо тварин у школі"},
+  {pl:"Czasami oglądam telewizję przed kolacją", ipa:"t͡ʂaˈsamʲi ɔˈɡlɔ̃dam tɛlɛˈvizjɛ pʂɛt kɔˈlat͡sʲɔ̃", uk:"Я іноді дивлюся телевізор перед вечерею"},
+  {pl:"Ona pisze list do swojej przyjaciółki", ipa:"ˈɔna ˈpʲiʂɛ list dɔ ˈsfɔjɛj pʂɨjaˈt͡ɕulkʲi", uk:"Вона пише листа своєму другові"},
+  {pl:"Idziemy dziś wieczorem do kina", ipa:"iˈd͡ʑɛmɨ d͡ʑiɕ vʲɛˈt͡ʂɔrɛm dɔ ˈkina", uk:"Ми йдемо сьогодні ввечері в кіно"},
+  {pl:"Lubię pływać latem", ipa:"ˈlubjɛ ˈpwɨvat͡ɕ ˈlatɛm", uk:"Мені подобається плавати влітку"},
+  {pl:"Oni teraz bawią się w ogrodzie", ipa:"ˈɔɲi ˈtɛras ˈbavjɔ̃ ɕɛ f ɔˈɡrɔd͡ʑɛ", uk:"Вони зараз граються в саду"},
+  {pl:"Mój brat czyta gazetę", ipa:"muj brat ˈt͡ʂɨta ɡaˈzɛtɛ", uk:"Мій брат читає газету"},
+  {pl:"Chcę nauczyć się grać na gitarze", ipa:"xt͡sɛ naˈut͡ʂɨt͡ɕ ɕɛ ɡrat͡ɕ na ɡiˈtarʐɛ", uk:"Я хочу навчитися грати на гітарі"},
+  {pl:"Gdzie jest najbliższy przystanek autobusowy?", ipa:"ɡʑɛ jɛst najˈbliʐʂɨ pʂɨˈstanɛk autɔˈbusɔvɨ", uk:"Де найближча автобусна зупинка?"},
+  {pl:"Chciałbym bilet do centrum miasta", ipa:"ˈxt͡ɕawbɨm ˈbilɛt dɔ ˈt͡sɛntrum ˈmʲastä", uk:"Я хотів би квиток до центру міста"},
+  {pl:"Ile kosztuje ta kanapka?", ipa:"ˈilɛ kɔʂˈtujɛ ta kaˈnapka", uk:"Скільки коштує цей сендвіч?"},
+  {pl:"Czy mogę zapłacić kartą kredytową?", ipa:"t͡ʂɨ ˈmɔɡɛ zapˈwat͡ɕit͡ɕ ˈkartɔ̃ krɛdɨˈtɔvɔ̃", uk:"Чи можу я заплатити кредитною карткою?"},
+  {pl:"Potrzebuję taksówki na lotnisko", ipa:"pɔt͡ʂɛˈbujɛ takˈsufkʲi na lɔtˈɲiskɔ", uk:"Мені потрібне таксі до аеропорту"},
+  {pl:"O której godzinie odjeżdża pociąg?", ipa:"ɔ ˈkturɛj gɔˈd͡ʑinʲɛ ɔdˈjɛʐd͡ʑa ˈpɔt͡ɕɔŋk", uk:"О котрій годині відправляється потяг?"},
+  {pl:"Czy mógłby pan/pani pokazać mi drogę do hotelu?", ipa:"t͡ʂɨ ˈmugwɨ pan ˈpani pɔˈkazat͡ɕ mi ˈdrɔɡɛ dɔ hɔˈtɛlu", uk:"Чи могли б ви показати мені дорогу до готелю?"},
+  {pl:"Chciałbym szklankę wody, proszę", ipa:"ˈxt͡ɕawbɨm ˈʂklankɛ ˈvɔdɨ ˈprɔʂɛ", uk:"Я хотів би склянку води, будь ласка"},
+  {pl:"Czy macie wolny pokój na dziś?", ipa:"t͡ʂɨ ˈmat͡ɕɛ ˈvɔlnɨ ˈpɔkuj na d͡ʑiɕ", uk:"У вас є вільна кімната на сьогодні?"},
+  {pl:"Szukam apteki", ipa:"ˈʂukam apˈtɛkʲi", uk:"Я шукаю аптеку"}
+  ],
+  // - B1 — прості часи, непряма мова, вираження переваг.
+ "B1": [
+  {pl:"Uczę się polskiego od trzech lat", ipa:"ˈut͡ʂɛ ɕɛ pɔlˈskʲɛɡɔ ɔt t͡ʂɛx lat", uk:"Я вивчаю польську вже три роки"},
+  {pl:"Ona powiedziała, że zadzwoni później", ipa:"ˈɔna pɔvjɛˈd͡ʑawä ʐɛ zad͡zˈvɔɲi ˈpuʑɲɛj", uk:"Вона сказала, що подзвонить мені пізніше"},
+  {pl:"Lubię czytać książki, które zmuszają mnie do myślenia", ipa:"ˈlubjɛ ˈt͡ʂɨtat͡ɕ ˈkɕɔ̃ʂkʲi ˈkturɛ zmʊˈʐajɔ̃ mɲɛ dɔ mɨˈɕlɛɲa", uk:"Мені подобається читати книжки, які змушують мене замислитися"},
+  {pl:"Zdecydowaliśmy się iść na wycieczkę, bo pogoda była ładna", ipa:"zdɛt͡sɨdɔˈvalʲiɕmɨ ɕɛ iɕt͡ɕ na vɨˈt͡ɕɛt͡ʂkʲɛ bɔ pɔˈɡɔda ˈbɨwa ˈwadna", uk:"Ми вирішили піти в похід, бо погода була гарна"},
+  {pl:"Byłem zaskoczony, kiedy zobaczyłem go na imprezie", ipa:"ˈbɨwɛm zaskɔˈt͡ʂɔnɨ ˈkʲidɨ zɔbaˈt͡ʂiwɛm ɡɔ na imˈprɛzʲɛ", uk:"Я здивувався, коли побачив його на вечірці"},
+  {pl:"Ona interesuje się poznawaniem różnych kultur", ipa:"ˈɔna intɛrɛˈsujɛ ɕɛ pɔznaˈvanʲɛm ˈruʐnɨx kulˈtur", uk:"Їй цікаво дізнатися більше про різні культури"},
+  {pl:"Zapomniałem przynieść pracę domową, więc nauczyciel był zły", ipa:"zapɔˈmɲawɛm ˈpʂɨɲɛɕt͡ɕ ˈprat͡sɛ dɔˈmɔvɔ̃ vʲɛnt͡s nawut͡ʂɨˈt͡ɕɛl bɨw zwɨ", uk:"Я забув принести домашнє завдання, тому вчитель розсердився"},
+  {pl:"Przeprowadzili się do innego miasta z powodu jego nowej pracy", ipa:"pʂɛprɔvaˈd͡ʑilʲi ɕɛ dɔ iˈnɛɡɔ ˈmʲastä spɔˈvudʊ ˈjɛɡɔ ˈnɔvɛj ˈprat͡sɨ", uk:"Вони переїхали до іншого міста через його нову роботу"},
+  {pl:"Oglądałem telewizję, kiedy zadzwonił telefon", ipa:"ɔɡlɔnˈdawɛm tɛlɛˈvizjɛ ˈkʲidɨ zad͡zˈvɔɲiwɛl tɛlɛˈfɔn", uk:"Я дивився телевізор, коли задзвонив телефон"},
+  {pl:"Ona obiecała pomóc mi w projekcie jutro", ipa:"ˈɔna ɔbjɛˈt͡sawa ˈpɔmut͡s mi f prɔˈjɛktʲɛ ˈjutrɔ", uk:"Вона пообіцяла допомогти мені з проєктом завтра"},
+  {pl:"Myślę, że nauka polskiego pomoże mi znaleźć lepszą pracę", ipa:"ˈmɨɕlɛ ʐɛ naˈuka pɔlˈskʲɛɡɔ pɔˈmɔʐɛ mi ˈznalɛɕt͡ɕ ˈlɛpʂɔ̃ ˈprat͡sɛ", uk:"Я думаю, що вивчення польської допоможе мені знайти кращу роботу"},
+  {pl:"On zapytał mnie, czy mogę pożyczyć mu trochę pieniędzy", ipa:"ɔn zaˈpɨtaw mɲɛ t͡ʂɨ ˈmɔɡɛ pɔˈʐɨt͡ʂɨt͡ɕ mu ˈtrɔxɛ pʲɛˈɲɛ̃d͡zɨ", uk:"Він запитав мене, чи можу я позичити йому трохи грошей"},
+  {pl:"Jedliśmy kolację, kiedy zgasło światło", ipa:"ˈjɛdlʲiɕmɨ kɔˈlat͡sʲɛ ˈkʲidɨ ˈzɡaswɔ ˈɕfjatwɔ", uk:"Ми вечеряли, коли світло вимкнулося"},
+  {pl:"Ona powiedziała mi, że już skończyła raport", ipa:"ˈɔna pɔvjɛˈd͡ʑawä mi ʐɛ juʂ skɔɲˈt͡ʂiwa ˈrapɔrt", uk:"Вона сказала мені, що вже закінчила звіт"},
+  {pl:"Lubię podróżować do miejsc, w których nigdy wcześniej nie byłem", ipa:"ˈlubjɛ pɔdruˈʐɔvat͡ɕ dɔ ˈmjɛjst͡s f ˈkturɨx ˈɲiɡdɨ ˈft͡ʂɛɕnʲɛ ɲɛ ˈbɨwɛm", uk:"Мені подобається подорожувати в місця, де я ще не був"},
+  {pl:"Zdecydowali się kupić samochód, bo to było wygodniejsze", ipa:"zdɛt͡sɨdɔˈvalʲi ɕɛ ˈkupʲit͡ɕ samɔˈxut bɔ tɔ ˈbɨwɔ vɨɡɔdˈɲɛjʂɛ", uk:"Вони вирішили купити машину, бо це було зручніше"},
+  {pl:"Byłem szczęśliwy, kiedy otrzymałem jej wiadomość", ipa:"ˈbɨwɛm ʂt͡ʂɛ̃ˈɕlivɨ ˈkʲidɨ ɔt͡ʂɨˈmawɛm jɛj vjadɔˈmɔɕt͡ɕ", uk:"Я був радий, коли отримав її повідомлення"},
+  {pl:"On interesuje się studiowaniem informatyki", ipa:"ɔn intɛrɛˈsujɛ ɕɛ studjɔˈvanʲɛm infɔrmaˈtikʲi", uk:"Йому цікаво вивчати комп’ютерні науки"},
+  {pl:"Spóźniłem się na autobus, więc musiałem iść pieszo do szkoły", ipa:"spuʑˈɲiwɛm ɕɛ na auˈtɔbus vʲɛnt͡s muˈɕawɛm iɕt͡ɕ ˈpjɛʂɔ dɔ ˈʂkɔlɨ", uk:"Я пропустив автобус, тому довелося йти пішки до школи"},
+  {pl:"Ona przeprowadziła się do innego kraju, żeby studiować na uniwersytecie", ipa:"ˈɔna pʂɛprɔvaˈd͡ʑiwa ɕɛ dɔ iˈnɛɡɔ ˈkrajʊ ˈʐɛbɨ studjɔˈvat͡ɕ na univɛrsɨˈtɛt͡sʲɛ", uk:"Вона переїхала в іншу країну, щоб навчатися в університеті"},
+  {pl:"Czytałem książkę, kiedy ktoś zapukał do drzwi", ipa:"t͡ʂɨˈtawɛm ˈkɕɔ̃ʂkʲɛ ˈkʲidɨ ktɔɕ zaˈpukaw dɔ dʐvi", uk:"Я читав книжку, коли хтось постукав у двері"},
+  {pl:"On obiecał odwiedzić nas podczas wakacji", ipa:"ɔn ɔbjɛˈt͡saw ɔdvʲɛˈd͡ʑit͡ɕ nas ˈpɔd͡ʑas vaˈkat͡sʲi", uk:"Він пообіцяв відвідати нас під час канікул"},
+  {pl:"Wierzę, że nauka języków pomaga nam lepiej rozumieć świat", ipa:"ˈvjɛʐɛ ʐɛ naˈuka jɛ̃ˈzɨkuf pɔˈmaɡa nam ˈlɛpjɛj rɔzuˈmʲɛt͡ɕ ɕfjat", uk:"Я вважаю, що вивчення мов допомагає нам краще розуміти світ"},
+  {pl:"Czy mógłby mi pan/pani powiedzieć, ile to kosztuje?", ipa:"t͡ʂɨ ˈmugwɨ mi pan ˈpani pɔvjɛˈd͡ʑɛt͡ɕ ˈilɛ tɔ kɔʂˈtujɛ", uk:"Чи могли б ви сказати, скільки це коштує?"},
+  {pl:"Chciałbym kupić bilet do Londynu, proszę", ipa:"ˈxt͡ɕawbɨm ˈkupʲit͡ɕ ˈbilɛt dɔ lɔnˈdɨnu ˈprɔʂɛ", uk:"Я хотів би купити квиток до Лондона, будь ласка"},
+  {pl:"Przepraszam, czy może mi pan/pani pokazać drogę na dworzec?", ipa:"pʂɛˈpraʂam t͡ʂɨ ˈmɔʐɛ mi pan ˈpani pɔˈkazat͡ɕ ˈdrɔɡɛ na ˈdvɔʐɛt͡s", uk:"Вибачте, чи можете показати мені дорогу до вокзалу?"},
+  {pl:"Potrzebuję pokoju na dwie noce", ipa:"pɔt͡ʂɛˈbujɛ pɔˈkɔju na dvʲɛ ˈnɔt͡sɛ", uk:"Мені потрібна кімната на дві ночі"},
+  {pl:"Czy mogę zapłacić kartą czy tylko gotówką?", ipa:"t͡ʂɨ ˈmɔɡɛ zapˈwat͡ɕit͡ɕ ˈkartɔ̃ t͡ʂɨ ˈtilkɔ ɡɔˈtufkɔ̃", uk:"Чи можу я заплатити карткою, чи тільки готівкою?"},
+  {pl:"Autobus odjeżdża o wpół do ósmej", ipa:"auˈtɔbus ɔdˈjɛʐd͡ʑa ɔ fpuw dɔ ˈusmɛj", uk:"Автобус відправляється о пів на восьму"},
+  {pl:"Chciałbym miejsce przy oknie, jeśli to możliwe", ipa:"ˈxt͡ɕawbɨm ˈmjɛjst͡sɛ pʂɨ ˈɔknʲɛ ˈjɛɕlʲi tɔ mɔˈʐlivɛ", uk:"Я хотів би місце біля вікна, якщо можливо"},
+  {pl:"Czy może pan/pani polecić dobrą restaurację w pobliżu?", ipa:"t͡ʂɨ ˈmɔʐɛ pan ˈpani pɔˈlɛt͡ɕit͡ɕ ˈdɔbrɔ̃ rɛstauˈrat͡sʲɛ f pɔˈbliʐu", uk:"Чи могли б ви порекомендувати хороший ресторан неподалік?"},
+  {pl:"Szukam sklepu z pamiątkami", ipa:"ˈʂukam ˈsklɛpu spamiɔ̃tˈkamʲi", uk:"Я шукаю магазин сувенірів"},
+  {pl:"Czy może mi pan/pani pomóc nieść tę torbę?", ipa:"t͡ʂɨ ˈmɔʐɛ mi pan ˈpani ˈpɔmut͡s ɲɛɕt͡ɕ tɛ ˈtɔrbɛ", uk:"Чи могли б ви допомогти мені нести цю сумку?"}
+],
+
+// - B2 — умовні пропозиції, складні конструкції, абстрактні ідеї.
+ "B2": [
+  {pl:"Gdybym wiedział o problemie wcześniej, spróbowałbym go rozwiązać", ipa:"ˈɡdɨbɨm ˈvʲɛd͡ʑaw ɔ prɔˈblɛmʲɛ ˈft͡ʂɛɕnʲɛj sprubɔˈvaw bɨm ɡɔ rɔzˈvʲɔzat͡sʲ", uk:"Якби я знав про проблему раніше, я б спробував її вирішити"},
+  {pl:"Film był tak poruszający, że zmienił moje spojrzenie na życie", ipa:"film bɨw tak pɔruˈʂajɔ̃t͡sɨ ʐɛ ˈzmʲɛɲiw ˈmɔjɛ spɔjˈʐɛɲɛ na ˈʐit͡ɕɛ", uk:"Фільм був настільки зворушливим, що змінив моє бачення життя"},
+  {pl:"Pomimo wielu trudności, udało im się osiągnąć swoje cele", ipa:"pɔˈmʲimɔ ˈvjɛlu ˈtrudnɔɕt͡ɕi uˈdawɔ im ɕɛ ɔˈɕɔɡnɔt͡ɕ ˈsfɔjɛ ˈt͡sɛlɛ", uk:"Попри численні труднощі, їм вдалося досягти своїх цілей"},
+  {pl:"Zasugerował, żebyśmy ponownie rozważyli naszą strategię przed podjęciem ostatecznej decyzji", ipa:"zasuɡɛˈrɔvaw ʐɛˈbɨɕmɨ pɔˈnɔvnʲɛ rɔzvaˈʐilʲi ˈnaʂɔ̃ straˈtɛɡʲijɛ pʂɛt pɔˈdjɛt͡ɕɛm ɔstatɛt͡ʂnɛj dɛˈt͡sɨzʲi", uk:"Він запропонував переглянути нашу стратегію перед остаточним рішенням"},
+  {pl:"Książka zawiera szczegółową analizę sytuacji gospodarczej w kraju", ipa:"ˈkɕɔ̃ʂka zaˈvjɛra ʂt͡ʂɛɡuˈwɔvɔ̃ anaˈlizɛ situˈat͡sʲi ɡɔspɔˈdart͡ʂɛj f ˈkrajʊ", uk:"Книга містить детальний аналіз економічної ситуації в країні"},
+  {pl:"Potrafiła jasno wyrazić swoje zdanie, mimo że inni się nie zgadzali", ipa:"pɔtraˈfiwa ˈjasnɔ vɨˈraʐit͡ɕ ˈsfɔjɛ ˈzdanʲɛ ˈmʲimɔ ʐɛ ˈinɨ ɕɛ ɲɛ zɡaˈdzalʲi", uk:"Вона змогла чітко висловити свою думку, хоча інші не погодилися"},
+  {pl:"Kiedy przyjechaliśmy, konferencja już się rozpoczęła", ipa:"ˈkʲidɨ pʂɨjɛxaˈlʲiɕmɨ kɔnfɛˈrɛnt͡sja juʂ ɕɛ rɔspɔˈt͡ʂɛwa", uk:"Коли ми приїхали, конференція вже розпочалася"},
+  {pl:"Ważne jest, aby rozważyć zarówno zalety, jak i wady przed wyborem", ipa:"ˈvaʐnɛ jɛst ˈabɨ rɔzˈvaʐɨt͡ɕ zaˈrivnɔ zaˈlɛtɨ jak i ˈvadɨ pʂɛt vɨˈbɔrɛm", uk:"Важливо враховувати як переваги, так і недоліки перед вибором"},
+  {pl:"Nauczyciel zachęcał nas do krytycznego myślenia o temacie", ipa:"nawut͡ʂɨˈt͡ɕɛl zaˈxɛ̃t͡saw nas dɔ krɨˈtɨt͡ʂnʲɛɡɔ mɨɕˈlɛɲa ɔ tɛˈmat͡sʲɛ", uk:"Учитель заохочував нас критично мислити щодо теми"},
+  {pl:"Chociaż plan wydawał się idealny, okazał się niepraktyczny", ipa:"ˈxɔt͡ɕaʂ plan vɨˈdavaw ɕɛ iˈdɛalnɨ ɔˈkazaw ɕɛ ɲɛprakˈtɨt͡ʂnɨ", uk:"Хоча план здавався ідеальним, він виявився непрактичним"},
+  {pl:"Firma szuka innowacyjnych rozwiązań, aby zwiększyć produktywność", ipa:"ˈfirmä ˈʂuka innɔvaˈt͡ɕɨjnɨx rɔzˈvʲɔ̃zanʲ abɨ ˈzvʲɛŋkt͡ʂɨt͡ɕ prɔdukˈtɨvnɔɕt͡ɕ", uk:"Компанія шукає інноваційні рішення для підвищення продуктивності"},
+  {pl:"Gdybyś przygotował się dokładniej, spotkanie przebiegłoby lepiej", ipa:"ˈɡdɨbɨɕ pʂɨɡɔˈtɔvaw ɕɛ dɔˈkwadnʲɛj spɔtˈkaɲɛ pʂɛˈbjɛɡwɔbɨ ˈlɛpjɛj", uk:"Якби ти підготувався ретельніше, зустріч пройшла б краще"},
+  {pl:"Projekt został opóźniony, ponieważ kilka zadań zostało niedoszacowanych", ipa:"ˈprɔjɛkt ˈzɔstaw ɔpuʑˈɲɔnɨ pɔˈnɛvaʂ ˈkʲilka zaˈdaɲ zɔstaˈwɔ ɲɛdɔʂat͡sɔˈvanɨx", uk:"Проєкт затримався, бо кілька завдань були недооцінені"},
+  {pl:"Chociaż się nie zgadzała, szanowała jego punkt widzenia", ipa:"ˈxɔt͡ɕaʂ ɕɛ ɲɛ zɡaˈd͡zalä ʂanɔˈvala ˈjɛɡɔ puŋkt vʲidˈʑɛɲa", uk:"Хоча вона не погодилася, вона поважала його точку зору"},
+  {pl:"Menedżer nalegał, abyśmy ściśle przestrzegali nowych wytycznych", ipa:"mɛnɛˈd͡ʐɛr naˈlɛɡaw abɨɕmɨ ˈɕt͡ɕiɕlɛ pʂɛstʂɛˈɡalʲi ˈnɔvɨx vɨˈtɨɡnʲɨx", uk:"Менеджер наполягав, щоб ми суворо дотримувалися нових правил"},
+  {pl:"Udało jej się ukończyć zadanie mimo napiętego terminu", ipa:"uˈdawɔ jɛj ɕɛ uˈkɔɲt͡ʂɨt͡ɕ zaˈdanʲɛ ˈmʲimɔ naˈpjɛntɛɡɔ tɛrˈminu", uk:"Вона змогла виконати завдання попри жорсткий дедлайн"},
+  {pl:"Gdyby zainwestowali wcześniej, zysk by był większy", ipa:"ˈɡdɨbɨ zainvɛstɔˈvalʲi ˈft͡ʂɛɕnʲɛj zɨsk bɨ bɨw ˈvjɛŋkʂɨ", uk:"Якби вони інвестували раніше, вони б отримали більше прибутку"},
+  {pl:"Artykuł podkreśla znaczenie zrównoważonego rozwoju", ipa:"arˈtɨkul pɔtkˈrɛɕla znaˈt͡ʂɛɲɛ zruvnɔvaˈʐɔnɛɡɔ rɔzˈvuvu", uk:"Стаття підкреслює важливість сталого розвитку"},
+  {pl:"Podkreślił, że komunikacja jest kluczem do rozwiązywania konfliktów", ipa:"pɔtkˈrɛɕlʲiw ʐɛ kɔmuniˈkat͡sʲa jɛst ˈklut͡ʂɛm dɔ rɔzvjɔ̃zɨˈvanʲa kɔnˈflʲiktuf", uk:"Він наголосив, що спілкування є ключем до вирішення конфліктів"},
+  {pl:"Kiedy raport został opublikowany, sytuacja już się zmieniła", ipa:"ˈkʲidɨ ˈrapɔrt ˈzɔstaw ɔpublʲiˈkɔvanɨ situˈat͡sʲa juʂ ɕɛ ˈzmʲɛɲiwa", uk:"Коли звіт був опублікований, ситуація вже змінилася"},
+  {pl:"Kluczowe jest ocenienie ryzyka przed rozpoczęciem nowego projektu", ipa:"kluˈt͡ʂɔvɛ jɛst ɔt͡sɛˈɲɛɲɛ rɨˈzɨka pʂɛt rɔspɔˈt͡ʂɛɕɛm nɔˈvɛɡɔ prɔˈjɛktu", uk:"Важливо оцінити ризики перед початком нового проєкту"}
+],
+ "C1": [
+  {pl:"Jeśli podobał ci się ten program, możesz przekazać darowiznę autorowi", ipa:"ˈjɛɕlʲi pɔˈdɔbaw t͡ɕi ɕɛ tɛn ˈprɔɡram ˈmɔʐɛʂ pʂɛkaˈzat͡ɕ darɔˈviznɛ awˈtɔrɔvi", uk:"Якщо вам сподобалась ця програма, ви можете задонатити автору"},
+  {pl:"Autorem programu jest Owsijenko Ihor Mychajłowycz", ipa:"awˈtɔrɛm prɔˈɡramu jɛst ɔfsiˈjɛŋkɔ ˈixɔr mɨxajˈwɔvɨt͡ʂ", uk:"Автор програми — Овсієнко Ігор Михайлович"},
+  {pl:"Chociaż projekt wydawał się niemożliwy na początku, ostatecznie udało nam się go pomyślnie zakończyć", ipa:"ˈxɔt͡ɕaʂ ˈprɔjɛkt vɨˈdavaw ɕɛ ɲɛmɔˈʐlivɨ na pɔˈt͡ʂɔ̃tku ɔstatɛt͡ʂˈɲɛ uˈdawɔ nam ɕɛ ɡɔ pɔˈmɨɕlnʲɛ zaˈkɔɲt͡ʂɨt͡ɕ", uk:"Хоча проєкт спочатку здавався неможливим, зрештою нам вдалося успішно його завершити"},
+  {pl:"Ma tendencję do niedoceniania znaczenia starannego planowania, co często prowadzi do zbędnych problemów", ipa:"ma tɛnˈdɛnt͡sʲɛ dɔ ɲɛdɔt͡sɛˈɲaɲa znaˈt͡ʂɛɲa staranˈnɛɡɔ planɔˈvaɲa t͡sɔ ˈt͡ʂɛntɔ prɔˈvad͡ʑi dɔ ˈzbɛndnɨx prɔˈblɛmuf", uk:"Він схильний недооцінювати важливість ретельного планування, що часто призводить до зайвих проблем"},
+  {pl:"Rząd powinien wdrażać polityki wspierające zrównoważony rozwój", ipa:"ʐɔnt pɔˈvinʲɛn ˈvdraʐat͡ɕ pɔliˈtikʲi fspʲɛrʲajɔ̃t͡sɛ zruvnɔvaˈʐɔnɨ rɔzˈvuj", uk:"Уряд має впроваджувати політику, що сприяє сталому розвитку"},
+  {pl:"Wyraziła swoje idee tak przekonująco, że wszyscy się z nią zgodzili", ipa:"vɨraˈʐiwa ˈsfɔjɛ iˈdɛɛ tak pʂɛkɔˈnujɔ̃t͡sɔ ʐɛ ˈfʂɨst͡sɨ ɕɛ z ɲɔ̃ zɡɔˈd͡ʑilʲi", uk:"Вона висловила свої ідеї так переконливо, що всі з нею погодилися"},
+  {pl:"Wykład dostarczył wszechstronnego przeglądu współczesnych teorii naukowych", ipa:"ˈvɨkwat dɔˈstart͡ʂiw fʂɛxstrɔnˈnɛɡɔ pʂɛˈɡlɔ̃du fspuwˈt͡ʂɛsnɨx tɛˈɔriji nauˈkɔvɨx", uk:"Лекція дала всебічний огляд сучасних наукових теорій"},
+  {pl:"Był krytykowany za to, że nie wziął odpowiedzialności za swoje działania", ipa:"bɨw krɨtɨkɔˈvanɨ za tɔ ʐɛ ɲɛ vʑɔw ɔtpɔvʲɛd͡ʑjalˈnɔɕt͡ɕi za ˈsfɔjɛ d͡ʑaˈwajɔ̃ɲa", uk:"Його критикували за те, що він не взяв на себе відповідальність за свої вчинки"},
+  {pl:"Powieść pokazuje, jak osobiste wybory mogą wpływać na społeczeństwo jako całość", ipa:"ˈpɔvjɛɕt͡ɕ pɔkaˈʐujɛ jak ɔsɔˈbʲistɛ vɨˈbɔrɛ ˈmɔɡɔ̃ ˈfplɨvat͡ɕ na spɔlɛˈt͡ʂɛɲstfɔ ˈjakɔ ˈt͡sawɔɕt͡ɕ", uk:"Роман показує, як особисті вибори можуть впливати на суспільство загалом"},
+  {pl:"Udało jej się przekazać złożone emocje prostymi słowami", ipa:"uˈdawɔ jɛj ɕɛ pʂɛˈkazat͡ɕ zwɔˈʐɔnɛ ɛˈmɔt͡sʲɛ prɔˈstɨmʲi swɔˈvamʲi", uk:"Їй вдалося передати складні емоції простими словами"},
+  {pl:"Debata podkreśliła konieczność równoważenia wolności z odpowiedzialnością", ipa:"dɛˈbata pɔtkˈrɛɕlʲiwa kɔɲɛˈt͡ɕnɔɕt͡ɕ ruvnɔvaˈʐɛɲa vɔlˈnɔɕt͡ɕi z ɔtpɔvʲɛd͡ʑjalˈnɔɕt͡ɕɔ̃", uk:"Дебати підкреслили необхідність балансувати свободу та відповідальність"},
+  {pl:"Przedstawił szczegółowe wyjaśnienie powodów swojej decyzji", ipa:"pʂɛtˈstavʲiw ʂt͡ʂɛɡuˈwɔvɛ vɨjaɕˈɕnʲɛ pɔˈvuduf ˈsfɔjɛj dɛˈt͡sɨzʲi", uk:"Він дав детальне пояснення причин свого рішення"},
+  {pl:"Artykuł omawia wpływ globalizacji na lokalne tradycje", ipa:"arˈtɨkul ɔˈmavʲa ˈfplɨv ɡlɔbalʲiˈzat͡sʲi na lɔˈkalnɛ traˈdɨt͡sʲɛ", uk:"Стаття розглядає вплив глобалізації на місцеві традиції"},
+  {pl:"Badania podkreślają znaczenie krytycznego myślenia w edukacji", ipa:"baˈdanʲa pɔtkˈrɛɕlʲajɔ̃ znaˈt͡ʂɛɲɛ krɨˈtɨt͡ʂnʲɛɡɔ mɨɕˈlɛɲa v ɛduˈkat͡sʲi", uk:"Дослідження наголошує на важливості критичного мислення в освіті"},
+  {pl:"Poświęcił całą swoją karierę badaniu ludzkich zachowań", ipa:"pɔɕˈfjɛt͡ɕiw ˈt͡sawɔ ˈsfɔjɔ karʲˈjɛrɛ baˈdanʲu ˈlud͡zkʲix zaˈxɔvaɲ", uk:"Він присвятив усю свою кар'єру вивченню людської поведінки"},
+  {pl:"Konferencja zgromadziła uczestników z różnych krajów", ipa:"kɔnfɛˈrɛnt͡sja zɡrɔmaˈd͡ʑiwa ut͡ʂɛstˈnikuf z ˈruʐnɨx ˈkrajuf", uk:"Конференція зібрала учасників з різних країн"},
+  {pl:"Wykazała się niezwykłą cierpliwością, rozwiązując złożony problem", ipa:"vɨkaˈzawa ɕɛ ɲɛzˈvɨkwɔ̃ t͡ɕɛrpliˈvɔɕt͡ɕɔ̃ rɔzvʲɔ̃ˈzujɔnt͡s zˈwɔʐɔnɨ ˈprɔblɛm", uk:"Вона проявила надзвичайне терпіння, розв’язуючи складну проблему"},
+  {pl:"Komitet podjął jednomyślną decyzję po długich dyskusjach", ipa:"kɔˈmitɛt ˈpɔdjɔw jɛdnɔˈmɨɕlnɔ̃ dɛˈt͡sɨzʲɛ pɔ ˈdwuɡʲix dɨsˈkusjax", uk:"Комітет ухвалив одностайне рішення після тривалих обговорень"},
+  {pl:"Twierdził, że postęp technologiczny powinien służyć ludzkości", ipa:"ˈtfjɛrd͡ʑiw ʐɛ ˈpɔstɛp tɛxnɔlɔˈɡʲit͡ʂnɨ pɔˈvinʲɛn ˈswuʐɨt͡ɕ ludzˈkɔɕt͡ɕi", uk:"Він стверджував, що технологічний прогрес має служити людству"},
+  {pl:"Eksperyment ujawnił nieoczekiwane wyniki, które podważyły wcześniejsze założenia", ipa:"ɛksˈpɛrɨmɛnt uˈjavɲiw ɲɛɔt͡ʂɛˈkʲivanɛ vɨˈnikʲi ˈkturɛ pɔdvaˈʐɨwɛ ˈft͡ʂɛɕnʲɛjsɛ zaˈwɔʐɛnʲa", uk:"Експеримент показав несподівані результати, які поставили під сумнів попередні припущення"}
+],
+  "C2": [
+  {pl:"Gdyby nie jej niezachwiana determinacja i zdolność adaptacji pod presją, zespół nigdy nie osiągnąłby tak niezwykłego sukcesu", ipa:"ˈɡdɨbɨ ɲɛ jɛj ɲɛzaˈxfʲana dɛtɛrmʲiˈnat͡sja i zdɔlnɔɕt͡ɕ adapˈtat͡sʲi pɔt ˈprɛsjɔ̃ ˈzɛspuw ˈɲiɡdɨ ɲɛ ɔˈɕɔ̃ɡnɔw bɨ tak ɲɛzvɨˈkwɛɡɔ sukˈtsɛsu", uk:"Якби не її непохитна рішучість і здатність адаптуватися під тиском, команда ніколи не досягла б такого видатного успіху"},
+  {pl:"Powieść bada złożoną interakcję między pamięcią a tożsamością, zmuszając czytelnika do ponownego przemyślenia samej natury prawdy", ipa:"ˈpɔvjɛɕt͡ɕ ˈbada zwɔˈʐɔnɔ̃ intɛraˈt͡sʲɛ ˈmjɛɲdzy ˈpamʲɛɲt͡ɕɔ̃ a tɔʂsaˈmɔɕt͡ɕɔ̃ zmʊˈʐajɔnt͡s t͡ʂɨtɛlˈɲika dɔ pɔˈnɔvnɛɡɔ pʂɛmɨˈɕlʲɛɲa ˈsamɛj naˈturɨ ˈpravdɨ", uk:"Роман досліджує складну взаємодію пам’яті та ідентичності, змушуючи читача переосмислити саму природу істини"},
+  {pl:"Złożoność problemu polega nie tylko na jego tle historycznym, lecz także na jego etycznych konsekwencjach", ipa:"zwɔˈʐɔnɔɕt͡ɕ prɔˈblɛmʊ pɔˈlɛɡa ɲɛ ˈtilkɔ na ˈjɛɡɔ tlɛ xistɔˈrɨt͡ʂnʲɨm lɛt͡ʂ ˈtakʂɛ na ˈjɛɡɔ ɛˈtɨt͡ʂnɨx kɔnskvɛnˈt͡sʲax", uk:"Складність питання полягає не лише в його історичному контексті, а й у його етичних наслідках"},
+  {pl:"Jej argument był tak wyrafinowany, że wymagał starannej analizy, aby w pełni uchwycić jego znaczenie", ipa:"jɛj arɡuˈmɛnt bɨw tak vɨrafʲiˈnɔvanɨ ʐɛ vɨˈmaɡaw staranˈnɛj anaˈlizɨ abɨ f ˈpɛwnʲi uxˈfɨt͡ɕit͡ɕ ˈjɛɡɔ znaˈt͡ʂɛɲɛ", uk:"Її аргумент був настільки складним, що вимагав ретельного аналізу, щоб повністю зрозуміти його зміст"},
+  {pl:"Przemówienie podkreśliło konieczność godzenia sprzecznych interesów, aby osiągnąć długoterminową stabilność", ipa:"pʂɛmuwˈjɛɲɛ pɔtkˈrɛɕlʲiwɔ kɔɲɛˈt͡ʂnɔɕt͡ɕ ɡɔˈd͡ʑɛɲa sprʲɛt͡ʂnɨx intɛˈrɛsuf abɨ ɔˈɕɔ̃ɡnɔt͡ɕ dwuɡɔtɛrmʲiˈnɔvɔ̃ stabʲilˈnɔɕt͡ɕ", uk:"Промова підкреслила необхідність примирення суперечливих інтересів для досягнення довгострокової стабільності"},
+  {pl:"Artykuł naukowy zagłębia się w filozoficzne podstawy demokracji, kwestionując jej zastosowanie we współczesnych społeczeństwach", ipa:"arˈtɨkul nauˈkɔvɨ zaˈɡwɛmbʲa ɕɛ v filɔzɔˈfit͡ʂnɛ pɔdˈstavɨ dɛmɔˈkrat͡sʲi kvɛst͡sjɔˈnujɔnt͡s jɛj zastɔˈvɔvaɲɛ vɛ fspuwt͡ʂɛsnɨx spɔlɛˈt͡ʂɛɲstfɔx", uk:"Наукова стаття заглиблюється у філософські основи демократії, ставлячи під сумнів її застосовність у сучасних суспільствах"},
+  {pl:"Autor posługuje się ironią i subtelnymi metaforami, aby krytykować dominujące normy społeczne", ipa:"ˈawtɔr pɔswuˈɡujɛ ɕɛ iˈrɔɲɔ̃ i subtɛlnɨmʲi mɛtaˈfɔramʲi abɨ krɨtɨkɔˈvat͡ɕ dɔmʲiˈnujɔnt͡sɛ ˈnɔrmɨ spɔˈwɛt͡ʂnɛ", uk:"Автор використовує іронію та тонкі метафори, щоб критикувати панівні соціальні норми"},
+  {pl:"Złożoność ludzkich emocji często wymyka się prostym wyjaśnieniom, wymagając subtelnej interpretacji", ipa:"zwɔˈʐɔnɔɕt͡ɕ ˈlud͡zkʲix ɛˈmɔt͡sʲi ˈt͡ʂɛstɔ vɨˈmɨka ɕɛ ˈprɔstɨm vɨjaɕˈɕnʲɛɲɔm vɨmaˈɡajɔnt͡s subtɛlnɛj intɛrprɛˈtat͡sʲi", uk:"Складність людських емоцій часто не піддається простим поясненням, вимагаючи тонкої інтерпретації"},
+  {pl:"Film dokumentalny rzuca światło na subtelne powiązania między polityką, ekonomią i kulturą", ipa:"film dɔkumɛnˈtalnɨ ˈʐut͡sa ˈɕfjatwɔ na subtɛlnɛ pɔvʲɔˈzanʲa ˈmjɛɲdzy pɔliˈtikɔ̃ ɛkɔˈnɔmjɔ̃ i kulˈturɔ̃", uk:"Документальний фільм проливає світло на тонкі взаємозв’язки між політикою, економікою та культурою"},
+  {pl:"Esej dowodzi, że postęp technologiczny, choć korzystny, może również pogłębiać nierówności społeczne", ipa:"ˈɛsɛj dɔˈvɔd͡ʑi ʐɛ ˈpɔstɛp tɛxnɔlɔˈɡʲit͡ʂnɨ xɔt͡ɕ kɔˈrɨstnɨ ˈmɔʐɛ ˈrufɲɛʐ pɔˈɡwɛmbʲat͡ɕ ɲɛruvˈnɔɕt͡ɕi spɔˈwɛt͡ʂnɛ", uk:"Есе стверджує, що технологічний прогрес, будучи корисним, може також поглиблювати соціальну нерівність"},
+  {pl:"Filozof twierdzi, że moralności nie można oddzielić od kontekstu kulturowego, ponieważ wartości są z natury względne", ipa:"fiˈlɔzɔf ˈtfjɛrd͡ʑi ʐɛ mɔralˈnɔɕt͡ɕi ɲɛ ˈmɔʐna ɔdˈd͡ʑɛlit͡ɕ ɔd kɔnˈtɛkstʊ kultuˈrɔvɛɡɔ pɔˈnɛvaʂ varˈtɔɕt͡ɕi sɔ̃ z naˈturɨ vzˈɡlɛdnɛ", uk:"Філософ стверджує, що мораль не можна відокремити від культурного контексту, адже цінності за своєю суттю відносні"}
+]
+};
+
+let turboMode = false;
+let turboIndex = 0;
+
+function shuffle(array) {
+  return array.sort(() => Math.random() - 0.5);
+}
+
+function createPiece(word, color) {
+  const piece = document.createElement("div");
+  piece.className = "piece";
+  piece.textContent = word;
+  piece.style.background = color;
+  piece.dataset.word = word;
+  piece.draggable = true;
+
+  piece.addEventListener("dragstart", e => {
+    e.dataTransfer.setData("text", word);
+  });
+
+  // мобильные
+  piece.addEventListener("touchstart", e => {
+    piece.style.position = "absolute";
+    piece.style.zIndex = 1000;
+  });
+  piece.addEventListener("touchmove", e => {
+    e.preventDefault();
+    const touch = e.touches[0];
+    piece.style.left = touch.pageX - piece.offsetWidth / 2 + "px";
+    piece.style.top = touch.pageY - piece.offsetHeight / 2 + "px";
+  }, { passive: false });
+
+  piece.addEventListener("touchend", e => {
+    const phraseWords = levels[level][currentPhrase].pl.split(" ");
+    const sentenceArea = document.getElementById("sentence-area");
+    const currentWords = Array.from(sentenceArea.children).map(el => el.dataset.word);
+    const nextWord = phraseWords[currentWords.length];
+
+    if (word === nextWord) {
+      const colors = ["#4facfe","#00c6ff","#ff6f61","#6a5acd","#3cb371","#ffa500"];
+      const newPiece = createPiece(word, colors[currentWords.length % colors.length]);
+      sentenceArea.appendChild(newPiece);
+      piece.remove();
+
+      // перезбібрати слова, що залишилися, для мобільних
+    const puzzleArea = document.getElementById("puzzle-area");
+    const remainingWords = Array.from(puzzleArea.children).map(el => el.dataset.word);
+    if (remainingWords.length >= 3) {
+      const shuffled = shuffle(remainingWords);
+      puzzleArea.innerHTML = "";
+      shuffled.forEach((w, i) => {
+        puzzleArea.appendChild(createPiece(w, colors[i % colors.length]));
+      });
+    }
+
+      if (currentWords.length + 1 === phraseWords.length) {
+        document.getElementById("translation").innerHTML =
+          `<span class="trans-pl">PL: ${levels[level][currentPhrase].pl}</span><br>
+           <span class="trans-ipa">IPA: ${levels[level][currentPhrase].ipa}</span><br>
+           <span class="trans-uk">UK: ${levels[level][currentPhrase].uk}</span>`;
+        document.getElementById("next-btn").style.display = "inline-block";
+      }
+    } else {
+      piece.style.position = "";
+      piece.style.left = "";
+      piece.style.top = "";
+    }
+  });
+
+  return piece;
+}
+
+// переключатель турбо
+document.getElementById("turbo").addEventListener("change", function() {
+  turboMode = this.checked;
+  loadPhrase();
+});
+
+// кнопка "Далі"
+document.getElementById("next-btn").addEventListener("click", () => {
+  if (turboMode) {
+    // если turboIndex = -1, значит предложение собрано и показан перевод
+    if (turboIndex === -1) {
+      // выбор уровня (как в обычном режиме)
+      const selectedRadio = document.querySelector('input[name="level"]:checked');
+      if (selectedRadio) {
+        level = selectedRadio.value;
+      } else {
+        const levelKeys = Object.keys(levels);
+        level = levelKeys[Math.floor(Math.random() * levelKeys.length)];
+      }
+
+      currentPhrase = Math.floor(Math.random() * levels[level].length);
+      turboIndex = 0;
+      loadPhrase();
+      return; // выходим из обработчика
+    }
+
+    const phraseWords = levels[level][currentPhrase].pl.split(" ");
+    const puzzleArea = document.getElementById("puzzle-area");
+
+    // проверка: puzzleArea должен быть пустым
+    if (puzzleArea.children.length === 0) {
+      turboIndex++;
+      if (turboIndex < phraseWords.length) {
+        showTurboStep(phraseWords, turboIndex);
+      } else {
+        // всё предложение собрано
+        document.getElementById("translation").innerHTML = `
+          <span class="trans-pl">PL: ${levels[level][currentPhrase].pl}</span><br>
+          <span class="trans-ipa">IPA: ${levels[level][currentPhrase].ipa}</span><br>
+          <span class="trans-uk">UK: ${levels[level][currentPhrase].uk}</span>`;
+
+        // выбор уровня (как в обычном режиме)
+        const selectedRadio = document.querySelector('input[name="level"]:checked');
+        if (selectedRadio) {
+          level = selectedRadio.value;
+        } else {
+          const levelKeys = Object.keys(levels);
+          level = levelKeys[Math.floor(Math.random() * levelKeys.length)];
+        }
+
+        // переход к новой фразе
+        currentPhrase = Math.floor(Math.random() * levels[level].length);
+        turboIndex = 0;
+        loadPhrase();
+      }
+    }
+  } else {
+    // обычный режим
+    const selectedRadio = document.querySelector('input[name="level"]:checked');
+    if (selectedRadio) {
+      level = selectedRadio.value;
+    } else {
+      const levelKeys = Object.keys(levels);
+      level = levelKeys[Math.floor(Math.random() * levelKeys.length)];
+    }
+    currentPhrase = Math.floor(Math.random() * levels[level].length);
+    loadPhrase();
+  }
+});
+
+function loadPhrase() {
+  const puzzleArea = document.getElementById("puzzle-area");
+  const sentenceArea = document.getElementById("sentence-area");
+  puzzleArea.innerHTML = "";
+  sentenceArea.innerHTML = "";
+  document.getElementById("translation").innerHTML = "";
+  document.getElementById("next-btn").style.display = "none";
+
+  if (document.getElementById("turbo").checked) {
+  document.getElementById("level-title").innerHTML = "Рівень " + level + " <span style='color:red'>Turbo</span>";
+} else {
+  document.getElementById("level-title").textContent = "Рівень " + level;
+}
+
+  const phraseWords = levels[level][currentPhrase].pl.split(" ");
+  const colors = ["#4facfe","#00c6ff","#ff6f61","#6a5acd","#3cb371","#ffa500"];
+
+  turboIndex = 0;
+
+  if (turboMode) {
+    showTurboStep(phraseWords, turboIndex);
+    document.getElementById("next-btn").style.display = "inline-block";
+  } else {
+    const shuffled = shuffle([...phraseWords]);
+    shuffled.forEach((word,i) => {
+      puzzleArea.appendChild(createPiece(word, colors[i % colors.length]));
+    });
+
+    sentenceArea.addEventListener("dragover", e => e.preventDefault());
+    sentenceArea.addEventListener("drop", e => {
+      e.preventDefault();
+      const word = e.dataTransfer.getData("text");
+      const currentWords = Array.from(sentenceArea.children).map(el => el.dataset.word);
+      const nextWord = phraseWords[currentWords.length];
+      if (word === nextWord) {
+        const newPiece = createPiece(word, colors[currentWords.length % colors.length]);
+        sentenceArea.appendChild(newPiece);
+        [...puzzleArea.children].forEach(el => { if (el.dataset.word === word) el.remove(); });
+
+// зібрати слова, що залишилися
+const remainingWords = Array.from(puzzleArea.children).map(el => el.dataset.word);
+// перемішуємо тільки якщо залишилося 3 або більше
+if (remainingWords.length >= 3) {
+  const shuffled = shuffle(remainingWords);
+  puzzleArea.innerHTML = "";
+  shuffled.forEach((w, i) => {
+    puzzleArea.appendChild(createPiece(w, colors[i % colors.length]));
+  });
+}
+
+        if (currentWords.length + 1 === phraseWords.length) {
+          document.getElementById("translation").innerHTML =
+            `<span class="trans-pl">PL: ${levels[level][currentPhrase].pl}</span><br>
+             <span class="trans-ipa">IPA: ${levels[level][currentPhrase].ipa}</span><br>
+             <span class="trans-uk">UK: ${levels[level][currentPhrase].uk}</span>`;
+          document.getElementById("next-btn").style.display = "inline-block";
+        }
+      }
+    });
+  }
+}
+
+function showTurboStep(words, index) {
+  const puzzleArea = document.getElementById("puzzle-area");
+  const sentenceArea = document.getElementById("sentence-area");
+  puzzleArea.innerHTML = "";
+  sentenceArea.innerHTML = "";
+
+  const stepWords = words.slice(0, index+1);
+  const shuffled = shuffle([...stepWords]);
+  const colors = ["#4facfe","#00c6ff","#ff6f61","#6a5acd","#3cb371","#ffa500"];
+
+  shuffled.forEach((word,i) => {
+    puzzleArea.appendChild(createPiece(word, colors[i % colors.length]));
+  });
+
+  sentenceArea.addEventListener("dragover", e => e.preventDefault());
+  sentenceArea.addEventListener("drop", e => {
+    e.preventDefault();
+    const word = e.dataTransfer.getData("text");
+    const currentWords = Array.from(sentenceArea.children).map(el => el.dataset.word);
+    const nextWord = words[currentWords.length];
+    if (word === nextWord) {
+      const newPiece = createPiece(word, colors[currentWords.length % colors.length]);
+      sentenceArea.appendChild(newPiece);
+      [...puzzleArea.children].forEach(el => { if (el.dataset.word === word) el.remove(); });
+    }
+  });
+}
+
+// старт
+window.addEventListener("DOMContentLoaded", () => {
+  const selectedRadio = document.querySelector('input[name="level"]:checked');
+  level = selectedRadio ? selectedRadio.value : Object.keys(levels)[0];
+  currentPhrase = Math.floor(Math.random() * levels[level].length);
+  loadPhrase();
+});
+</script>
+
+</body>
+</html>
